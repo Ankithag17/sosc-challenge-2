@@ -65,10 +65,29 @@ function labelPill(label) {
   return `<span class="label-pill" style="background:#${color};color:${textColor}">${escapeHtml(label.name)}</span>`;
 }
 
+// GitHub returns issue descriptions as raw markdown, e.g. "### Description".
+// Shown as-is, those symbols look ugly — so we convert markdown to plain text.
+function markdownToText(markdown) {
+  if (!markdown) return "";
+  return markdown
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1") // images → alt text
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 ($2)") // links → text (url)
+    .replace(/^#{1,6}\s*/gm, "") // ### Heading → Heading
+    .replace(/^\s*>\s?/gm, "") // remove > quote markers
+    .replace(/\*\*([^*]+)\*\*/g, "$1") // **bold** → bold
+    .replace(/__([^_]+)__/g, "$1") // __bold__ → bold
+    .replace(/~~([^~]+)~~/g, "$1") // ~~strike~~ → strike
+    .replace(/`([^`]+)`/g, "$1") // `code` → code
+    .replace(/\*([^*\n]+)\*/g, "$1") // *italic* → italic
+    .replace(/^\s*([-*_])\s*(?:\1\s*)+$/gm, "") // --- rules → blank line
+    .replace(/\n{3,}/g, "\n\n") // tidy up big gaps
+    .trim();
+}
+
 // Short preview text for the card (the full text lives in the modal).
 function makeSnippet(body) {
-  if (!body) return "No description provided.";
-  const clean = body.replace(/\s+/g, " ").trim();
+  const clean = markdownToText(body).replace(/\s+/g, " ").trim();
+  if (!clean) return "No description provided.";
   return clean.length > 180 ? clean.slice(0, 180) + "…" : clean;
 }
 
@@ -205,7 +224,7 @@ function openModal(issue) {
   modalMeta.textContent =
     `Opened ${formatDate(issue.created_at)} by ${issue.user.login}` +
     ` · 💬 ${issue.comments} comments · 👍 ${issue.reactions.total_count} reactions`;
-  modalBody.textContent = issue.body || "No description provided.";
+  modalBody.textContent = markdownToText(issue.body) || "No description provided.";
 
   // Real GitHub links (open in a new tab thanks to target="_blank" in HTML)
   modalIssueLink.href = issue.html_url;
