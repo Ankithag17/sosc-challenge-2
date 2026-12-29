@@ -1,4 +1,4 @@
-# Issue Finder – Find Your First Open Source Contribution
+#FirstIssue – Find Your First Open Source Contribution
 
 A clean, beginner-friendly website that helps new developers discover **good first issue** and **help wanted** issues on GitHub — so making your first open-source contribution becomes easy instead of overwhelming.
 
